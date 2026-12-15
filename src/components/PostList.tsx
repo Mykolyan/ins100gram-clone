@@ -1,10 +1,18 @@
-import Post from "./Post.jsx";
+import Post from "./Post";
+import type {PostData} from "../types";
 
-function PostList({ posts, onDelete, onLike }) {
+interface PostListProps {
+    posts: PostData[];
+    onLike: (id: number) => void;
+    onDelete: (id: number) => void;
+}
+
+function PostList({ posts, onDelete, onLike }: PostListProps) {
     return (
         <div>
             {posts.map((post) => (
                 <Post
+                    id={post.id}
                     key={post.id}
                     name={post.name}
                     img={post.img}

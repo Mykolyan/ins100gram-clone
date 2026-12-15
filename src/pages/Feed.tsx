@@ -1,12 +1,23 @@
 import { useState } from "react";
-import PostList from "../components/PostList.jsx";
+import type { FormEvent } from "react";
+import PostList from "../components/PostList";
+import type { PostData } from "../types";
 
-function Feed({ posts, loading, error, onAddPost, onDelete, onLike }) {
+interface FeedProps {
+    posts: PostData[];
+    loading: boolean;
+    error: string | null;
+    onAddPost: (post: PostData) => void;
+    onDelete: (id: number) => void;
+    onLike: (id: number) => void;
+}
+
+function Feed({ posts, loading, error, onAddPost, onDelete, onLike }: FeedProps) {
     const [name, setName] = useState("");
     const [caption, setCaption] = useState("");
 
 
-    function handleSubmit(event) {
+    function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
 
         if (name.trim() === "" || caption.trim() === "") {
