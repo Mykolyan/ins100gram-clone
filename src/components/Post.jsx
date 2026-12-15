@@ -1,16 +1,15 @@
-import {useState} from "react";
+import {NavLink} from "react-router-dom";
 
-function Post({ name, img, caption, onDelete}) {
- const [likes, setLikes] = useState(0);
-function handleLike() {
-    setLikes(prev => prev + 1);
-}
+function Post({ name, img, caption, onDelete, likes, onLike}) {
+
     return (
         <div>
-            <h3>{name}</h3>
+            <NavLink to={"/user/" + name}>
+                <h3>{name}</h3>
+            </NavLink>
             <img src={img} alt="photo image" />
             <p>{caption}</p>
-            <button onClick={handleLike}>Like</button>
+            <button onClick={onLike}>Like</button>
             <p> likes: {likes}</p>
             <button onClick={onDelete}>delete</button>
         </div>
