@@ -1,9 +1,17 @@
 import { useParams } from "react-router-dom";
-import Post from "../components/Post.jsx";
+import PostList from "../components/PostList.jsx";
 
-function UserPage({ posts, onDelete, likes, onLike }) {
+function UserPage({ posts, onDelete, onLike, loading, error }) {
     const { name } = useParams();
     const userPosts = posts.filter(post => post.name === name);
+
+    if (loading) {
+        return <p>Loading...</p>;
+    }
+
+    if (error) {
+        return <p>{error}</p>;
+    }
 
     if (userPosts.length === 0) {
         return <p>No such User</p>;
@@ -12,17 +20,11 @@ function UserPage({ posts, onDelete, likes, onLike }) {
     return (
         <div>
             <h2>Posts by {name}</h2>
-            {userPosts.map((post) => (
-                <Post
-                    key={post.id}
-                    name={post.name}
-                    img={post.img}
-                    caption={post.caption}
-                    onDelete={() => onDelete(post.id)}
-                    likes={likes}
-                    onLike={onLike}
-                />
-            ))}
+            <PostList
+                posts={userPosts}
+                onDelete={onDelete}
+                onLike={onLike}
+            />
         </div>
     );
 }

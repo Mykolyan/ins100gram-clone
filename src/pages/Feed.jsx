@@ -1,7 +1,7 @@
 import { useState } from "react";
-import Post from "../components/Post.jsx";
+import PostList from "../components/PostList.jsx";
 
-function Feed({ posts, loading, error, onAddPost, onDelete, likes, onLike }) {
+function Feed({ posts, loading, error, onAddPost, onDelete, onLike }) {
     const [name, setName] = useState("");
     const [caption, setCaption] = useState("");
 
@@ -19,6 +19,7 @@ function Feed({ posts, loading, error, onAddPost, onDelete, likes, onLike }) {
             caption: caption,
             img: `https://picsum.photos/400?random=${id}`,
             id: id,
+            likes: 0,
         });
         setName("");
         setCaption("");
@@ -49,17 +50,12 @@ function Feed({ posts, loading, error, onAddPost, onDelete, likes, onLike }) {
             {loading && <p>Loading...</p>}
             { error ?  <p>{error}</p> : null }
 
-            {posts.map((post) => (
-                <Post
-                    key={post.id}
-                    name={post.name}
-                    img={post.img}
-                    caption={post.caption}
-                    onDelete= {() => onDelete(post.id)}
-                    likes={likes}
+                <PostList
+                    posts={posts}
+                    onDelete={onDelete}
                     onLike={onLike}
                 />
-            ))}
+
         </div>
     )
 }
