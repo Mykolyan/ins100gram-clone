@@ -1,5 +1,6 @@
 import Feed from "./pages/Feed.jsx";
 import Profile from "./pages/Profile.jsx";
+import UserPage from "./pages/UserPage.jsx";
 import { Link, Routes, Route } from "react-router-dom";
 import {useState, useEffect} from "react";
 
@@ -58,6 +59,7 @@ function App() {
                 onLike={handleLike}
             />} />
             <Route path='/profile' element={<Profile/>} />
+            <Route path="/user/:name" element={<UserPage posts={posts} />} />
         </Routes>
     </div>
 
