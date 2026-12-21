@@ -1,14 +1,16 @@
-import Feed from "./pages/Feed.jsx";
-import Profile from "./pages/Profile.jsx";
-import UserPage from "./pages/UserPage.jsx";
-import NotFound from "./components/NotFound.jsx";
+import Feed from "./pages/Feed";
+import Profile from "./pages/Profile";
+import UserPage from "./pages/UserPage";
+import NotFound from "./components/NotFound";
 import { Link, Routes, Route } from "react-router-dom";
 import {useState, useEffect} from "react";
+import type {PostData} from "./types";
+import {isApiPost} from "./types";
 
 function App() {
-    const [posts, setPosts] = useState([]);
+    const [posts, setPosts] = useState<PostData[]>([]);
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
+    const [error, setError] = useState<string | null>(null);
 
 
     useEffect(() => {
@@ -19,27 +21,32 @@ function App() {
                 }
                 return response.json();
             })
-            .then((data) => setPosts(data.map((item) => (
-                {
+            .then((data: unknown) => {
+                if (!Array.isArray(data) || !data.every(isApiPost)) {
+                    throw new Error("Bad data from server");
+                }
+                setPosts(data.map((item): PostData => ({
                     id: item.id,
-                    name: 'user' + item.userId,
+                    name: "user" + item.userId,
                     img: `https://picsum.photos/400?random=${item.id}`,
                     caption: item.title,
                     likes: 0,
-                }
-            )))).catch((err) => setError(err.message))
-            .finally(() => setLoading(false))
+                })));
+            })
+            .catch((err: Error) => setError(err.message))
+            .finally(() => setLoading(false));
     }, []);
 
-    function handleAddPost(newPost) {
+
+    function handleAddPost(newPost: PostData) {
         setPosts((prev) => [newPost, ...prev]);
     }
 
-    function handleDelete(id) {
+    function handleDelete(id: number) {
         setPosts((prev) => prev.filter((post) => post.id !== id));
     }
 
-    function handleLike(id) {
+    function handleLike(id: number) {
         setPosts(prev => prev.map(post =>
             post.id === id ? { ...post, likes: post.likes + 1 } : post
         ));

@@ -1,7 +1,16 @@
 import { useParams } from "react-router-dom";
-import PostList from "../components/PostList.jsx";
+import PostList from "../components/PostList";
+import type { PostData } from "../types";
 
-function UserPage({ posts, onDelete, onLike, loading, error }) {
+interface UserPageProps {
+    posts: PostData[];
+    loading: boolean;
+    error: string | null;
+    onDelete: (id: number) => void;
+    onLike: (id: number) => void;
+}
+
+function UserPage({ posts, onDelete, onLike, loading, error }: UserPageProps) {
     const { name } = useParams();
     const userPosts = posts.filter(post => post.name === name);
 
