@@ -1,7 +1,17 @@
 import express from "express";
 import type { Request, Response } from "express";
+import pg from "pg";
 
 const app = express();
+
+const pool = new pg.Pool({
+    host: "localhost",
+    port: 5432,
+    user: "postgres",
+    password: process.env.DB_PASSWORD,
+    database: "ins100gram",
+});
+
 app.use(express.json());
 
 const PORT = 3001;
@@ -38,47 +48,67 @@ let posts: Post[] = [
     },
 ];
 
-app.get("/posts", (req: Request, res: Response) => {
-    res.json(posts);
+app.get("/posts", async (req: Request, res: Response) => {
+    try {
+        const result = await pool.query("SELECT * FROM posts ORDER BY id");
+        res.json(result.rows);
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: "Database error" });
+    }
 });
 
-app.post("/posts", (req: Request, res: Response) => {
-    const { name, caption } = req.body;
+app.post("/posts", async (req: Request, res: Response) => {
+    const { name, caption } = req.body ?? {};
     if (!name || !caption) {
         res.status(400).json({ error: "name and caption are required" });
         return;
     }
-    const id = posts.length ? Math.max(...posts.map((p) => p.id)) + 1 : 1;
-    const newPost: Post = {
-        id,
-        name,
-        caption,
-        likes: 0,
-        img: `https://picsum.photos/400?random=${id}`,
-    };
-    posts.push(newPost);
-    res.status(201).json(newPost);
+    try {
+        // id генерирует база, поэтому для img берём уникальное число из времени
+        const img = `https://picsum.photos/400?random=${Date.now()}`;
+        const result = await pool.query(
+            "INSERT INTO posts (name, caption, img) VALUES ($1, $2, $3) RETURNING *",
+            [name, caption, img]
+        );
+        res.status(201).json(result.rows[0]);
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: "Database error" });
+    }
 });
 
-app.delete("/posts/:id", (req: Request, res: Response) => {
+app.delete("/posts/:id", async (req: Request, res: Response) => {
     const id = Number(req.params.id);
-    if (!posts.some((p) => p.id === id)) {
-        res.status(404).json({ error: "Not found" });
-        return;
+    try {
+        const result = await pool.query("DELETE FROM posts WHERE id = $1", [id]);
+        if (result.rowCount === 0) {
+            res.status(404).json({ error: "Not found" });
+            return;
+        }
+        res.status(204).send();
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: "Database error" });
     }
-    posts = posts.filter((p) => p.id !== id);
-    res.status(204).send();
 });
 
-app.patch("/posts/:id/like", (req: Request, res: Response) => {
+app.patch("/posts/:id/like", async (req: Request, res: Response) => {
     const id = Number(req.params.id);
-    const post = posts.find((p) => p.id === id);
-    if (!post) {
-        res.status(404).json({ error: "Not found" });
-        return;
+    try {
+        const result = await pool.query(
+            "UPDATE posts SET likes = likes + 1 WHERE id = $1 RETURNING *",
+            [id]
+        );
+        if (result.rows.length === 0) {
+            res.status(404).json({ error: "Not found" });
+            return;
+        }
+        res.json(result.rows[0]);
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: "Database error" });
     }
-    post.likes += 1;
-    res.json(post);
 });
 
 app.listen(PORT, () => {

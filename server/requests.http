@@ -4,6 +4,11 @@ Content-Type: application/json
 {"name": "Dan", "caption": "Hi"}
 
 ###
+POST http://localhost:3001/posts
+
+{"name": "Eve", "caption": "No header"}
+
+###
 
 POST http://localhost:3001/posts
 Content-Type: application/json
@@ -12,7 +17,7 @@ Content-Type: application/json
 
 ###
 
-DELETE http://localhost:3001/posts/1
+DELETE http://localhost:3001/posts/5
 
 ###
 
