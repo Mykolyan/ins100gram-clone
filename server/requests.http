@@ -1,0 +1,33 @@
+POST http://localhost:3001/posts
+Content-Type: application/json
+
+{"name": "Dan", "caption": "Hi"}
+
+###
+POST http://localhost:3001/posts
+
+
+{"name": "Eve", "caption": "No header"}
+
+###
+
+POST http://localhost:3001/posts
+Content-Type: application/json
+
+{"name": "", "caption": "Lol"}
+
+###
+
+DELETE http://localhost:3001/posts/999
+
+###
+
+PATCH http://localhost:3001/posts/2/like
+
+###
+
+DELETE http://localhost:3001/posts/99
+
+###
+
+GET http://localhost:3001/posts
