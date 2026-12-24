@@ -5,7 +5,7 @@ import NotFound from "./components/NotFound";
 import { Link, Routes, Route } from "react-router-dom";
 import {useState, useEffect} from "react";
 import type {PostData} from "./types";
-import {isApiPost} from "./types";
+import {isPostData} from "./types";
 
 function App() {
     const [posts, setPosts] = useState<PostData[]>([]);
@@ -14,7 +14,7 @@ function App() {
 
 
     useEffect(() => {
-        fetch("https://jsonplaceholder.typicode.com/posts?_limit=6")
+        fetch("http://localhost:3001/posts")
             .then((response) => {
                 if (!response.ok) {
                     throw new Error("Load error: " + response.status);
@@ -22,34 +22,76 @@ function App() {
                 return response.json();
             })
             .then((data: unknown) => {
-                if (!Array.isArray(data) || !data.every(isApiPost)) {
+                if (!Array.isArray(data) || !data.every(isPostData)) {
                     throw new Error("Bad data from server");
                 }
-                setPosts(data.map((item): PostData => ({
-                    id: item.id,
-                    name: "user" + item.userId,
-                    img: `https://picsum.photos/400?random=${item.id}`,
-                    caption: item.title,
-                    likes: 0,
-                })));
+                setPosts(data)
             })
             .catch((err: Error) => setError(err.message))
             .finally(() => setLoading(false));
     }, []);
 
 
-    function handleAddPost(newPost: PostData) {
-        setPosts((prev) => [newPost, ...prev]);
+    async function handleAddPost(name: string, caption: string): Promise<boolean> {
+        setError(null);
+        try {
+            const response = await fetch("http://localhost:3001/posts", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({name, caption}),
+            });
+            if (!response.ok) {
+                setError("Add failed: " + response.status);
+                return false;
+            }
+            const created: unknown = await response.json();
+            if (!isPostData(created)) {
+                setError("Bad data from server");
+                return false;
+            }
+            setPosts((prev) => [...prev, created]);
+            return true;
+        } catch {
+            setError("Add failed: server is unavailable");
+            return false;
+        }
     }
 
-    function handleDelete(id: number) {
-        setPosts((prev) => prev.filter((post) => post.id !== id));
+    async function handleDelete(id: number) {
+        setError(null);
+        try {
+            const response = await fetch("http://localhost:3001/posts/" + id, {
+                method: "DELETE",
+            });
+            if (!response.ok) {
+                setError("Delete failed: " + response.status);
+                return;
+            }
+            setPosts((prev) => prev.filter((post) => post.id !== id));
+        } catch {
+            setError("Delete failed: server is unavailable");
+        }
     }
 
-    function handleLike(id: number) {
-        setPosts(prev => prev.map(post =>
-            post.id === id ? { ...post, likes: post.likes + 1 } : post
-        ));
+    async function handleLike(id: number) {
+        setError(null);
+        try {
+            const response = await fetch("http://localhost:3001/posts/" + id + "/like", {
+                method: "PATCH",
+            });
+            if (!response.ok) {
+                setError("Like failed: " + response.status);
+                return;
+            }
+            const updated: unknown = await response.json();
+            if (!isPostData(updated)) {
+                setError("Bad data from server");
+                return;
+            }
+            setPosts((prev) => prev.map((post) => (post.id === id ? updated : post)));
+        } catch {
+            setError("Like failed: server is unavailable");
+        }
     }
 
  return (

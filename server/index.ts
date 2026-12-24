@@ -1,4 +1,5 @@
 import express from "express";
+import cors from "cors";
 import type { Request, Response } from "express";
 import pg from "pg";
 
@@ -13,6 +14,7 @@ const pool = new pg.Pool({
 });
 
 app.use(express.json());
+app.use(cors());
 
 const PORT = 3001;
 
