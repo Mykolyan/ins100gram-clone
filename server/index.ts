@@ -24,29 +24,6 @@ interface Post {
     caption: string;
 }
 
-let posts: Post[] = [
-    {
-        id: 1,
-        name: "Alice",
-        likes: 12,
-        img: "https://picsum.photos/id/10/600/400",
-        caption: "Morning in the forest",
-    },
-    {
-        id: 2,
-        name: "Bob",
-        likes: 34,
-        img: "https://picsum.photos/id/20/600/400",
-        caption: "Coffee and code",
-    },
-    {
-        id: 3,
-        name: "Carol",
-        likes: 7,
-        img: "https://picsum.photos/id/30/600/400",
-        caption: "Weekend trip to the mountains",
-    },
-];
 
 app.get("/posts", async (req: Request, res: Response) => {
     try {
@@ -65,7 +42,6 @@ app.post("/posts", async (req: Request, res: Response) => {
         return;
     }
     try {
-        // id генерирует база, поэтому для img берём уникальное число из времени
         const img = `https://picsum.photos/400?random=${Date.now()}`;
         const result = await pool.query(
             "INSERT INTO posts (name, caption, img) VALUES ($1, $2, $3) RETURNING *",
