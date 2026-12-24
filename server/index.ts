@@ -29,7 +29,7 @@ interface Post {
 
 app.get("/posts", async (req: Request, res: Response) => {
     try {
-        const result = await pool.query("SELECT * FROM posts ORDER BY id");
+        const result = await pool.query<Post>("SELECT * FROM posts ORDER BY id");
         res.json(result.rows);
     } catch (err) {
         console.error(err);
@@ -45,7 +45,7 @@ app.post("/posts", async (req: Request, res: Response) => {
     }
     try {
         const img = `https://picsum.photos/400?random=${Date.now()}`;
-        const result = await pool.query(
+        const result = await pool.query<Post>(
             "INSERT INTO posts (name, caption, img) VALUES ($1, $2, $3) RETURNING *",
             [name, caption, img]
         );
@@ -59,7 +59,7 @@ app.post("/posts", async (req: Request, res: Response) => {
 app.delete("/posts/:id", async (req: Request, res: Response) => {
     const id = Number(req.params.id);
     try {
-        const result = await pool.query("DELETE FROM posts WHERE id = $1", [id]);
+        const result = await pool.query<Post>("DELETE FROM posts WHERE id = $1", [id]);
         if (result.rowCount === 0) {
             res.status(404).json({ error: "Not found" });
             return;
@@ -74,7 +74,7 @@ app.delete("/posts/:id", async (req: Request, res: Response) => {
 app.patch("/posts/:id/like", async (req: Request, res: Response) => {
     const id = Number(req.params.id);
     try {
-        const result = await pool.query(
+        const result = await pool.query<Post>(
             "UPDATE posts SET likes = likes + 1 WHERE id = $1 RETURNING *",
             [id]
         );
