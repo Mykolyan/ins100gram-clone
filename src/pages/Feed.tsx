@@ -7,7 +7,7 @@ interface FeedProps {
     posts: PostData[];
     loading: boolean;
     error: string | null;
-    onAddPost: (post: PostData) => void;
+    onAddPost: (name: string, caption: string) => Promise<boolean>;
     onDelete: (id: number) => void;
     onLike: (id: number) => void;
 }
@@ -17,23 +17,18 @@ function Feed({ posts, loading, error, onAddPost, onDelete, onLike }: FeedProps)
     const [caption, setCaption] = useState("");
 
 
-    function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
 
         if (name.trim() === "" || caption.trim() === "") {
             return
         }
 
-        const id = Date.now();
-        onAddPost({
-            name: name,
-            caption: caption,
-            img: `https://picsum.photos/400?random=${id}`,
-            id: id,
-            likes: 0,
-        });
-        setName("");
-        setCaption("");
+        const added = await onAddPost(name, caption);
+        if (added) {
+            setName("");
+            setCaption("");
+        }
     }
 
 

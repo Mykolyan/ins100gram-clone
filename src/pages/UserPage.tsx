@@ -18,17 +18,14 @@ function UserPage({ posts, onDelete, onLike, loading, error }: UserPageProps) {
         return <p>Loading...</p>;
     }
 
-    if (error) {
-        return <p>{error}</p>;
-    }
-
     if (userPosts.length === 0) {
-        return <p>No such User</p>;
+        return <p>{error ?? "No such User"}</p>;
     }
 
     return (
         <div>
             <h2>Posts by {name}</h2>
+            {error && <p>{error}</p>}
             <PostList
                 posts={userPosts}
                 onDelete={onDelete}
