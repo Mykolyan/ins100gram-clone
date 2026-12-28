@@ -7,26 +7,24 @@ interface FeedProps {
     posts: PostData[];
     loading: boolean;
     error: string | null;
-    onAddPost: (name: string, caption: string) => Promise<boolean>;
+    onAddPost: (caption: string) => Promise<boolean>;
     onDelete: (id: number) => void;
     onLike: (id: number) => void;
 }
 
 function Feed({ posts, loading, error, onAddPost, onDelete, onLike }: FeedProps) {
-    const [name, setName] = useState("");
     const [caption, setCaption] = useState("");
 
 
     async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
 
-        if (name.trim() === "" || caption.trim() === "") {
+        if (caption.trim() === "") {
             return
         }
 
-        const added = await onAddPost(name, caption);
+        const added = await onAddPost(caption);
         if (added) {
-            setName("");
             setCaption("");
         }
     }
@@ -36,12 +34,6 @@ function Feed({ posts, loading, error, onAddPost, onDelete, onLike }: FeedProps)
         <div>
             <h1>Ins100Gram</h1>
             <form className='form'  onSubmit={handleSubmit}>
-                <input
-                    type='text'
-                    placeholder='Post Name'
-                    value={name}
-                    onChange={event => setName(event.target.value)}
-                /> <br/> <br/>
                 <input
                     type='text'
                     placeholder='Caption'
