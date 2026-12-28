@@ -1,82 +1,105 @@
-POST http://localhost:3001/posts
-Content-Type: application/json
+### ========== Регистрация ==========
 
-{"name": "Dan", "caption": "Hi"}
-
-###
-POST http://localhost:3001/posts
-
-
-{"name": "Eve", "caption": "No header"}
-
-###
-
-POST http://localhost:3001/posts
-Content-Type: application/json
-
-{"name": "", "caption": "Lol"}
-
-###
-
-DELETE http://localhost:3001/posts/999
-
-###
-
-PATCH http://localhost:3001/posts/2/like
-
-###
-
-DELETE http://localhost:3001/posts/99
-
-###
-
-GET http://localhost:3001/posts
-
-### Регистрация — ждём 201
+### Новый пользователь — 201
 POST http://localhost:3001/register
 Content-Type: application/json
 
-{"username": "noPass", "password": ""}
+{"username": "Миша", "password": "secret123"}
 
-### То же имя второй раз — ждём 409
+### Имя занято — 409
 POST http://localhost:3001/register
 Content-Type: application/json
 
 {"username": "alice", "password": "secret123"}
 
-### Без password — ждём 400
+### Без password — 400
 POST http://localhost:3001/register
 Content-Type: application/json
 
 {"username": "bob"}
 
-### Вход с верным паролем — ждём 200 и token
+### ========== Вход ==========
+
+### Верный пароль — 200, запоминаем token (выполни перед запросами с {{token}})
 POST http://localhost:3001/login
 Content-Type: application/json
 
-{"username": "alice", "password": "secret123"}
+{"username": "Миша", "password": "secret123"}
 
 > {% client.global.set("token", response.body.token); %}
 
-### Неверный пароль — ждём 401
+### Неверный пароль — 401
 POST http://localhost:3001/login
 Content-Type: application/json
 
 {"username": "alice", "password": "wrong"}
 
-### Нет такого пользователя — ждём 401
+### Нет такого пользователя — 401
 POST http://localhost:3001/login
 Content-Type: application/json
 
 {"username": "nobody", "password": "secret123"}
 
-### /me без токена — ждём 401
-GET http://localhost:3001/me
+### ========== Проверка токена ==========
 
-### /me с токеном (сначала выполни вход с верным паролем) — ждём 200
+### С токеном — 200
 GET http://localhost:3001/me
 Authorization: Bearer {{token}}
 
-### /me с мусорным токеном — ждём 401
+### Без токена — 401
+GET http://localhost:3001/me
+
+### Мусорный токен — 401
 GET http://localhost:3001/me
 Authorization: Bearer abc.def.ghi
+
+### ========== Посты ==========
+
+### Список — 200
+GET http://localhost:3001/posts
+
+### Создать — 201, запоминаем postId
+POST http://localhost:3001/posts
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"caption": "Hi"}
+
+> {% client.global.set("postId", response.body.id); %}
+
+### Создать без токена — 401
+POST http://localhost:3001/posts
+Content-Type: application/json
+
+{"caption": "Hi"}
+
+### Пустой caption — 400
+POST http://localhost:3001/posts
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"caption": ""}
+
+### Лайк — 200
+PATCH http://localhost:3001/posts/{{postId}}/like
+Authorization: Bearer {{token}}
+
+### Лайк без токена — 401
+PATCH http://localhost:3001/posts/{{postId}}/like
+
+### ========== Удаление ==========
+
+### Без токена — 401
+DELETE http://localhost:3001/posts/{{postId}}
+
+### Пост без автора — 404
+DELETE http://localhost:3001/posts/10
+Authorization: Bearer {{token}}
+
+### Свой пост — 204 (сначала выполни «Создать»)
+DELETE http://localhost:3001/posts/{{postId}}
+Authorization: Bearer {{token}}
+
+### Тот же пост ещё раз — 404
+DELETE http://localhost:3001/posts/{{postId}}
+Authorization: Bearer {{token}}

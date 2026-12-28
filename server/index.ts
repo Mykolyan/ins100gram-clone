@@ -141,17 +141,26 @@ app.get("/posts", async (req: Request, res: Response) => {
     }
 });
 
-app.post("/posts", async (req: Request, res: Response) => {
-    const { name, caption } = req.body ?? {};
-    if (!name || !caption) {
-        res.status(400).json({ error: "name and caption are required" });
+app.post("/posts", requireAuth, async (req: Request, res: Response) => {
+    const { caption } = req.body ?? {};
+    if (!caption) {
+        res.status(400).json({ error: "caption is required" });
         return;
     }
     try {
         const img = `https://picsum.photos/400?random=${Date.now()}`;
+        const userResult = await pool.query<{ username: string }>(
+            "SELECT username FROM users WHERE id = $1",
+            [res.locals.userId]
+        );
+        const name = userResult.rows[0]?.username;
+        if (!name) {
+            res.status(401).json({ error: "Unauthorized" });
+            return;
+        }
         const result = await pool.query<Post>(
-            "INSERT INTO posts (name, caption, img) VALUES ($1, $2, $3) RETURNING *",
-            [name, caption, img]
+            "INSERT INTO posts (name, caption, img, user_id) VALUES ($1, $2, $3, $4) RETURNING *",
+            [name, caption, img, res.locals.userId]
         );
         res.status(201).json(result.rows[0]);
     } catch (err) {
@@ -160,10 +169,14 @@ app.post("/posts", async (req: Request, res: Response) => {
     }
 });
 
-app.delete("/posts/:id", async (req: Request, res: Response) => {
+app.delete("/posts/:id", requireAuth, async (req: Request, res: Response) => {
     const id = Number(req.params.id);
     try {
-        const result = await pool.query<Post>("DELETE FROM posts WHERE id = $1", [id]);
+        // Условие по user_id не даёт удалить чужой пост
+        const result = await pool.query<Post>(
+            "DELETE FROM posts WHERE id = $1 AND user_id = $2",
+            [id, res.locals.userId]
+        );
         if (result.rowCount === 0) {
             res.status(404).json({ error: "Not found" });
             return;
@@ -175,7 +188,7 @@ app.delete("/posts/:id", async (req: Request, res: Response) => {
     }
 });
 
-app.patch("/posts/:id/like", async (req: Request, res: Response) => {
+app.patch("/posts/:id/like", requireAuth, async (req: Request, res: Response) => {
     const id = Number(req.params.id);
     try {
         const result = await pool.query<Post>(
